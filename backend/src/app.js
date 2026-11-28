@@ -1,5 +1,6 @@
 import express from 'express';
 import cors from 'cors';
+import { rateLimit } from 'express-rate-limit';
 import authRoutes from './routes/auth.js';
 import restaurantsPublic from './routes/restaurantsPublic.js';
 import commandesRoutes from './routes/commandes.js';
@@ -14,6 +15,12 @@ export function createApp({ databaseQuery = query } = {}) {
   app.use(cors({ origin: process.env.CORS_ORIGIN || 'http://localhost:8080', credentials: true }));
   app.use(express.json({ limit: '1mb' }));
   app.use(express.urlencoded({ extended: false, limit: '1mb' }));
+  app.use(rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 100,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+  }));
   app.use(logHttpRequest);
   app.use(observeHttpRequest);
 

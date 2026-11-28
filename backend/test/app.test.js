@@ -86,3 +86,18 @@ test('Express does not disclose its server banner', async () => {
     assert.equal(response.headers.get('x-powered-by'), null);
   });
 });
+
+test('API requests are rate limited', async () => {
+  const app = createApp({ databaseQuery: async () => [] });
+  await withServer(app, async (baseUrl) => {
+    let response;
+    for (let i = 0; i < 101; i += 1) {
+      response = await fetch(`${baseUrl}/api/auth/login`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: '{}',
+      });
+    }
+    assert.equal(response.status, 429);
+  });
+});
